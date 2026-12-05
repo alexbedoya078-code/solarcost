@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLAR COST Total | Importación, instalación y cotización</title>
+<script>
+(function () { try { if (localStorage.getItem("tema") === "oscuro") { document.documentElement.setAttribute("data-tema", "oscuro"); } } catch (e) { /* sin almacenamiento */ } })();
+</script>
+<style>
+:root{--fondo:#f4f6f9;--tarjeta:#fff;--texto:#1d2733;--suave:#5b6877;--borde:#d9e0e8;--primario:#0b3d6b;--solar:#f5a524;--ok:#1a7f4b;--peligro:#b3261e;--info:#e8f1fb;--aviso:#fff6e0}
+:root[data-tema="oscuro"]{--fondo:#0f1722;--tarjeta:#18222f;--texto:#e7edf4;--suave:#9fb0c2;--borde:#2c3a4b;--primario:#7db4ea;--info:#14283d;--aviso:#33290f}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.45}
+header.top{background:var(--primario);color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+:root[data-tema="oscuro"] header.top{background:#0a2540;color:#e7edf4}
+.logo{font-weight:800;letter-spacing:.5px;font-size:1.2rem}.logo span{color:var(--solar)}
+.top .acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top select{padding:7px 10px;border-radius:6px;border:0;max-width:260px}
+.btn{font:inherit;cursor:pointer;border-radius:8px;border:1px solid transparent;padding:9px 16px;font-weight:600}
+.btn-sm{padding:5px 10px;font-size:.85rem}
+.btn-primario{background:var(--solar);color:#1d1400}.btn-primario:hover{filter:brightness(.95)}
+.btn-borde-oscuro{background:transparent;border-color:currentColor;color:inherit}
+main .btn-borde-oscuro{color:var(--primario);border-color:var(--primario)}
+.btn-peligro{background:var(--peligro);color:#fff}
+.top .btn-borde-oscuro{color:#fff;border-color:rgba(255,255,255,.6)}
+#resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:12px 20px;background:var(--tarjeta);border-bottom:1px solid var(--borde);position:sticky;top:0;z-index:5}
+#resumen div{display:flex;flex-direction:column}#resumen small{color:var(--suave);font-size:.75rem;text-transform:uppercase;letter-spacing:.4px}#resumen strong{font-size:1.05rem}
+#tabs{display:flex;gap:4px;overflow-x:auto;padding:10px 20px 0;border-bottom:1px solid var(--borde);background:var(--fondo)}
+#tabs button{font:inherit;white-space:nowrap;cursor:pointer;background:transparent;border:1px solid transparent;border-bottom:0;padding:9px 14px;border-radius:8px 8px 0 0;color:var(--suave);font-weight:600}
+#tabs button.activa{background:var(--tarjeta);color:var(--primario);border-color:var(--borde);box-shadow:inset 0 3px 0 var(--solar)}
+main{max-width:1250px;margin:0 auto;padding:20px}
+#panel{background:var(--tarjeta);border:1px solid var(--borde);border-radius:0 12px 12px 12px;padding:20px}
+h2.sub{font-size:1.05rem;margin:22px 0 10px;color:var(--primario)}h2.sub:first-child{margin-top:0}
+.callout{background:var(--info);border-left:4px solid var(--primario);padding:12px 14px;border-radius:6px;margin-bottom:18px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.campo label{display:block;font-weight:600;margin-bottom:4px;font-size:.9rem}
+input[type=text],input[type=number],input[type=date],select{width:100%;padding:8px 10px;border:1px solid var(--borde);border-radius:6px;font:inherit;background:var(--tarjeta);color:var(--texto)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--solar);outline-offset:1px}
+.ayuda{display:block;color:var(--suave);font-size:.8rem;margin-top:3px}
+.total-vivo{font-size:1.25rem;font-weight:700;color:var(--primario);padding:6px 0}
+.tabla-wrap{overflow-x:auto;border:1px solid var(--borde);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:7px 9px;border-bottom:1px solid var(--borde);text-align:left;vertical-align:middle}
+th{background:var(--fondo);font-size:.78rem;text-transform:uppercase;letter-spacing:.3px;color:var(--suave);white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{font-weight:700;background:var(--fondo)}
+.tabla-edit input[type=number]{min-width:90px;text-align:right}.tabla-edit input.ancho{min-width:200px}.tabla-edit select{min-width:110px}
+.vacio{text-align:center;color:var(--suave);padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.kpi{border:1px solid var(--borde);border-top:4px solid var(--solar);border-radius:8px;padding:10px 12px;background:var(--tarjeta)}
+.kpi .k-t{display:block;font-size:.76rem;color:var(--suave);text-transform:uppercase;letter-spacing:.3px}.kpi strong{font-size:1.2rem}.kpi small{display:block;color:var(--suave);font-size:.75rem}
+.barras-h{display:grid;gap:8px}.barra-fila{display:grid;grid-template-columns:200px 1fr 130px;gap:10px;align-items:center;font-size:.9rem}
+.barra{background:var(--fondo);border-radius:6px;height:14px;overflow:hidden}.barra i{display:block;height:100%;background:var(--primario)}
+.alerta{padding:10px 14px;border-radius:6px;margin-bottom:14px}.alerta.critica{background:#fde8e6;color:#7a1510;border:1px solid var(--peligro)}
+.acciones{display:flex;flex-wrap:wrap;gap:8px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.modal-caja{background:var(--tarjeta);border-radius:12px;padding:22px;max-width:460px;width:100%;position:relative}
+.modal-caja h3{margin-top:0}.cerrar{position:absolute;right:10px;top:8px;background:none;border:0;font-size:1.5rem;cursor:pointer;color:var(--suave)}
+.modal-acciones{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.modal .btn-borde-oscuro{color:var(--primario);border-color:var(--primario)}
+.est{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:700;white-space:nowrap}
+.est-v{background:#dff3e7;color:#0f5a33}.est-c{background:#fff1cc;color:#6b4a00}.est-p{background:#fde0dd;color:#8a1a13}
+:root[data-tema="oscuro"] .est-v{background:#16402b;color:#aee6c6}:root[data-tema="oscuro"] .est-c{background:#4a3b12;color:#ffd98a}:root[data-tema="oscuro"] .est-p{background:#4d1d19;color:#ffb4ad}
+.tabla-param td{vertical-align:top}.tabla-param input[type=number]{width:140px;text-align:right}.tabla-param tr.grupo td{background:var(--fondo);font-weight:700;color:var(--primario);text-transform:uppercase;font-size:.78rem;letter-spacing:.4px}
+.tabla-param a{color:var(--primario)}.tabla-param small.ayuda{max-width:520px}
+.alerta.ok{background:#dff3e7;color:#0f5a33;border:1px solid #1a7f4b}
+footer{text-align:center;color:var(--suave);font-size:.8rem;padding:18px}
+#cotPrint{display:none}
+@media (max-width:720px){main{padding:10px}#panel{padding:12px}.barra-fila{grid-template-columns:1fr}#tabs{padding:8px 10px 0}}
+@media print{
+  header.top,#resumen,#tabs,footer,.acciones,button,.btn{display:none!important}
+  body{background:#fff;color:#000}main{padding:0;max-width:none}#panel{border:0;padding:0}
+  body[data-print="cot"] main{display:none}body[data-print="cot"] #cotPrint{display:block;font-size:12pt;color:#000}
+  #cotPrint table{margin:10px 0}#cotPrint td{padding:6px 8px}
+  .tabla-wrap{border:0;overflow:visible}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">SOLAR<span>COST</span> TOTAL</div>
+  <div class="acc">
+    <label for="selProyecto" style="font-size:.85rem">Proyecto:</label>
+    <select id="selProyecto"></select>
+    <button type="button" class="btn btn-sm btn-primario" data-act="nuevo">+ Nuevo</button>
+    <button type="button" class="btn btn-sm btn-borde-oscuro" data-act="duplicar">Duplicar</button>
+    <button type="button" class="btn btn-sm btn-borde-oscuro" data-act="eliminar">Eliminar</button>
+    <button type="button" class="btn btn-sm btn-borde-oscuro" data-act="exportar">Guardar copia</button>
+    <button type="button" class="btn btn-sm btn-borde-oscuro" data-act="importar">Abrir copia</button>
+    <button type="button" class="btn btn-sm btn-borde-oscuro" data-act="tema" aria-label="Cambiar tema">Tema</button>
+    <input type="file" id="archivo" accept=".json,application/json" hidden>
+  </div>
+</header>
+<div id="resumen" aria-live="polite"></div>
+<div id="tabs" role="tablist"></div>
+<main><section id="panel" role="tabpanel"></section></main>
+<div id="cotPrint"></div>
+<footer>SOLAR COST Total · Prototipo de costeo integral para empresas de energía solar · Los valores son supuestos de ejemplo; verifícalos con tu contador y la DIAN. Cada parámetro legal indica su norma y estado de verificación (pestaña 8). Se guarda solo en este navegador.</footer>
+<script>
+"use strict";
+/* ==========================================================================
+   SOLAR COST TOTAL v2 · Costeo integral con marco tributario y laboral colombiano.
+   - Cada parámetro tiene norma, fuente y estado de verificación (ver REG).
+   - Todos los valores monetarios se redondean al peso en CADA línea (nunca solo al final)
+     y los reparti­mientos se hacen por «mayor resto» para que las sumas cuadren al peso.
+   ========================================================================== */
+(function () {
+
+    /* ---------- utilidades ---------- */
+    const $ = (s, c) => (c || document).querySelector(s);
+    const $$ = (s, c) => Array.from((c || document).querySelectorAll(s));
+    const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+    const sum = (l, f) => l.reduce((t, x) => t + (f ? f(x) : x), 0);
+    const uid = () => "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const NF = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 });
+    const fM = (v) => { const r = Math.round(num(v)); return (r < 0 ? "-" : "") + "$" + NF.format(Math.abs(r)); };
+    const fU = (v) => "USD " + num(v).toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fP = (v, d) => (v == null || !Number.isFinite(v) ? "—" : v.toLocaleString("es-CO", { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }) + " %");
+    const fN = (v, d) => num(v).toLocaleString("es-CO", { maximumFractionDigits: d == null ? 2 : d });
+    const FORMATOS = { m: fM, u: fU, p: fP, n: fN, t: (v) => String(v) };
+
+    /* redondeos: al peso (mitad hacia arriba) y a centavos de dólar. El ajuste 1e6 evita errores de coma flotante en los .5 */
+    const rd = (x) => Math.round(Math.round(x * 1e6) / 1e6);
+    const r2 = (x) => Math.round(Math.round(x * 1e8) / 1e6) / 100;
+
+    /* reparte un total entero entre pesos enteros por «mayor resto»: la suma da EXACTAMENTE el total */
+    function repartir(total, pesos) {
+        const n = pesos.length;
+        const W = pesos.reduce((a, b) => a + BigInt(b), 0n);
+        if (n === 0) { return []; }
+        if (W === 0n || total === 0) { const z = new Array(n).fill(0); if (total !== 0) { z[0] = total; } return z; }
+        const T = BigInt(total), signo = T < 0n ? -1n : 1n, A = T * signo;
+        const base = pesos.map((w) => (A * BigInt(w)) / W);
+        const resto = pesos.map((w, i) => ({ i, r: (A * BigInt(w)) % W }));
+        let falta = Number(A - base.reduce((a, b) => a + b, 0n));
+        resto.sort((a, b) => (a.r === b.r ? a.i - b.i : (a.r > b.r ? -1 : 1)));
+        const out = base.map((b) => Number(b));
+        for (let k = 0; k < falta; k++) { out[resto[k].i] += 1; }
+        return out.map((x) => x * Number(signo));
+    }
+
+    /* ======================================================================
+       REGISTRO NORMATIVO: cada parámetro con su norma, fuente y estado
+       e = "v" verificado en fuente consultada (4-dic-2026) · "c" norma conocida, confirmar texto vigente · "p" depende de tu caso / sin fuente oficial leída
+    ====================================================================== */
+    const FECHA_VERIF = "04/12/2026";
+    const U = {
+        uvt: "https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0238_2025.htm",
+        arancel: "https://normograma.dian.gov.co/dian/compilacion/docs/decreto_1881_2021.htm",
+        arl: "https://www.gerencie.com/cotizacion-a-riesgos-laborales-segun-nivel-de-riesgo.html",
+        d829: "https://normograma.dian.gov.co/dian/compilacion/docs/decreto_0829_2020.htm",
+        c3086: "https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_3086_2026.htm",
+        ret: "https://www.forvismazars.com/co/es/acerca-de-nosotros/noticias-publicaciones-y-media/nuestras-publicaciones/tax-legal/revocatoria-suspension-decreto-572-de-2025",
+        rec: "https://www.bloomberglinea.com/latinoamerica/colombia/pago-de-domingos-y-festivos-sube-al-90-desde-hoy-1-de-julio-de-2026-en-colombia/",
+        smmlv: "https://www.larepublica.co/economia/mintrabajo-publico-decreto-transitorio-que-mantiene-minimo-de-1-75-millones-en-2026-4331878",
+        e1141: "https://actualicese.com/estatutotributario/114-1/",
+        e459: "https://estatuto.co/459",
+        emerg: "https://www.larepublica.co/economia/corte-tumbo-la-emergencia-que-declaro-petro-en-diciembre-que-iba-por-11-billones-4367974"
+    };
+    const REG = [
+        /* --- mercado --- */
+        { k: "trm", g: "Mercado", n: "TRM por defecto (COP por USD)", v: 4000, u: "COP", norma: "Tasa Representativa del Mercado (Superfinanciera)", e: "p", nota: "Usa la TRM del día. En aduana se usa la tasa de cambio que fija la DIAN para la fecha de la declaración; si pagas al proveedor otro día, escribe esa TRM en «TRM de pago» del proyecto." },
+        /* --- impuestos --- */
+        { k: "iva", g: "Impuestos", n: "IVA tarifa general en la venta", v: 19, u: "%", norma: "Art. 468 ET", url: U.emerg, e: "c", nota: "La emergencia económica de dic-2025 (Decreto 1390/2025) fue declarada inexequible por la Corte Constitucional; la tarifa general no cambió. Hay un proyecto de nueva ley de financiamiento: revisa antes de cotizar." },
+        { k: "ivaImp", g: "Impuestos", n: "IVA en la importación", v: 19, u: "%", norma: "Art. 459 ET: base = valor en aduana + gravámenes arancelarios", url: U.e459, e: "c", nota: "El transporte nacional y los gastos de nacionalización NO hacen parte de la base." },
+        { k: "ivaDescontable", g: "Impuestos", n: "El IVA pagado es descontable", v: true, u: "", norma: "Arts. 488 y 490 ET", e: "c", nota: "Solo es descontable el IVA de bienes y servicios destinados a operaciones gravadas o exentas. Si parte de la venta es excluida (certificado UPME), el IVA descontable se prorratea y el resto es mayor costo." },
+        { k: "renta", g: "Impuestos", n: "Impuesto de renta de sociedades", v: 35, u: "%", norma: "Art. 240 ET (Ley 2277 de 2022)", e: "c", nota: "No incluye la tasa mínima de tributación del 15 % (parágrafo 6 del art. 240), que se determina sobre la utilidad contable de toda la empresa, no por proyecto." },
+        { k: "ica", g: "Impuestos", n: "ICA sobre ingresos (por proyecto)", v: 0.7, u: "%", norma: "Ley 14 de 1983 y Estatuto de Rentas de Pereira (Acuerdo 036 de 2025)", e: "p", nota: "No pude leer la tarifa de tu actividad. Consúltala en la Secretaría de Hacienda de Pereira según tu código CIIU; es un valor de relleno." },
+        { k: "icaComp", g: "Impuestos", n: "Avisos y tableros / sobretasa (sobre el ICA)", v: 0, u: "%", norma: "Estatuto de Rentas municipal", e: "p", nota: "Déjalo en 0 si no aplica; confirma con Hacienda municipal." },
+        { k: "gmf", g: "Impuestos", n: "GMF (4 por mil) sobre los pagos", v: 0.4, u: "%", norma: "Art. 871 ET", e: "c", nota: "Estimado: aplica a retiros y transferencias desde cuentas bancarias; no a todos los pagos." },
+        /* --- retenciones --- */
+        { k: "uvt", g: "Retenciones", n: "UVT 2026", v: 52374, u: "COP", norma: "Resolución DIAN 000238 de 2025", url: U.uvt, e: "v", nota: "Rige para el año 2026." },
+        { k: "reteCompra", g: "Retenciones", n: "Retención por compras (declarantes)", v: 2.5, u: "%", norma: "DUR 1625 de 2016, Libro 1, Parte 2, Título 4 (retención en la fuente)", url: U.ret, e: "c", nota: "Los decretos de retención han cambiado en 2026 por litigios (Decreto 572/2025 suspendido el 7-may y reactivado desde el 1-jul-2026). Confirma tarifa y base con tu contador." },
+        { k: "baseReteCompra", g: "Retenciones", n: "Base mínima retención por compras (UVT)", v: 10, u: "UVT", norma: "Decreto 572 de 2025 (reactivado desde 1-jul-2026)", url: U.ret, e: "v", nota: "Antes era 27 UVT. Verificado en Forvis Mazars (auto del Consejo de Estado del 2-jun-2026)." },
+        { k: "reteServ", g: "Retenciones", n: "Retención por servicios generales (declarantes)", v: 4, u: "%", norma: "Art. 392 ET y DUR 1625 de 2016, Título 4", e: "c", nota: "Confirma con tu contador." },
+        { k: "baseReteServ", g: "Retenciones", n: "Base mínima retención por servicios (UVT)", v: 2, u: "UVT", norma: "Decreto 572 de 2025 (reactivado desde 1-jul-2026)", url: U.ret, e: "v", nota: "Verificado en Forvis Mazars." },
+        { k: "reteIva", g: "Retenciones", n: "ReteIVA (sobre el IVA)", v: 15, u: "%", norma: "Art. 437-1 y 437-2 ET", e: "c", nota: "Solo si el cliente es agente retenedor de IVA." },
+        { k: "reteIca", g: "Retenciones", n: "ReteICA (sobre el ingreso)", v: 0.7, u: "%", norma: "Estatuto de Rentas municipal", e: "p", nota: "Solo si el cliente es agente de retención de ICA en tu municipio." },
+        { k: "deduccion", g: "Incentivo FNCE (informativo)", n: "Deducción de renta del inversionista", v: 50, u: "% de la inversión", norma: "Art. 11 Ley 1715 de 2014, modificado por Ley 2099 de 2021", url: U.d829, e: "v", nota: "Hasta 15 años y sin exceder el 50 % de la renta líquida del año. Beneficia al cliente inversionista, no a quien instala." },
+        /* --- nómina --- */
+        { k: "smmlv", g: "Nómina", n: "Salario mínimo mensual 2026", v: 1750905, u: "COP", norma: "Decreto 0159 de 2026 (transitorio)", url: U.smmlv, e: "v", nota: "Vigencia sujeta a la sentencia de nulidad pendiente en el Consejo de Estado." },
+        { k: "auxTransp", g: "Nómina", n: "Auxilio de transporte 2026", v: 249095, u: "COP", norma: "Ley 15 de 1959 y decreto anual", url: U.smmlv, e: "v", nota: "Se paga a quien gana hasta 2 SMMLV; cuenta para prima y cesantías, no para vacaciones ni aportes." },
+        { k: "diasMes", g: "Nómina", n: "Días laborales por mes", v: 22, u: "días", norma: "Convención interna", e: "p", nota: "Se usa para convertir el costo mensual en costo por día." },
+        { k: "horasMes", g: "Nómina", n: "Horas laborales por mes", v: 182, u: "h", norma: "Jornada de 42 horas semanales desde el 15-jul-2026 (Ley 2101 de 2021): 42 × 52 ÷ 12", e: "c", nota: "Antes de esa fecha eran 44 horas (190,67 h/mes)." },
+        { k: "pension", g: "Nómina", n: "Pensión (aporte del empleador)", v: 12, u: "%", norma: "Ley 100 de 1993, art. 20, modificado por Ley 797 de 2003, art. 7", e: "c", nota: "Total 16 %: 12 % empleador y 4 % trabajador." },
+        { k: "salud", g: "Nómina", n: "Salud (aporte del empleador)", v: 8.5, u: "%", norma: "Ley 100 de 1993, art. 204", e: "c", nota: "Exonerable según art. 114-1 ET." },
+        { k: "exoneracion", g: "Nómina", n: "Exoneración de salud, SENA e ICBF", v: true, u: "", norma: "Art. 114-1 ET", url: U.e1141, e: "v", nota: "Aplica a sociedades contribuyentes de renta y a personas naturales con 2 o más trabajadores, por quienes ganen menos de 10 SMMLV. La caja de compensación sí se paga siempre." },
+        { k: "caja", g: "Nómina", n: "Caja de compensación familiar", v: 4, u: "%", norma: "Ley 21 de 1982", e: "c", nota: "" },
+        { k: "sena", g: "Nómina", n: "SENA", v: 2, u: "%", norma: "Ley 21 de 1982", e: "c", nota: "Exonerable (art. 114-1 ET)." },
+        { k: "icbf", g: "Nómina", n: "ICBF", v: 3, u: "%", norma: "Ley 89 de 1988", e: "c", nota: "Exonerable (art. 114-1 ET)." },
+        { k: "arlI", g: "Nómina", n: "ARL riesgo I", v: 0.522, u: "%", norma: "Decreto 1295 de 1994, art. 13", url: U.arl, e: "v", nota: "El nivel de riesgo lo define la actividad (Decreto 768 de 2022)." },
+        { k: "arlIII", g: "Nómina", n: "ARL riesgo III", v: 2.436, u: "%", norma: "Decreto 1295 de 1994, art. 13", url: U.arl, e: "v", nota: "" },
+        { k: "arlV", g: "Nómina", n: "ARL riesgo V", v: 6.96, u: "%", norma: "Decreto 1295 de 1994, art. 13", url: U.arl, e: "v", nota: "Trabajo en alturas." },
+        { k: "prima", g: "Nómina", n: "Prima de servicios (1/12 del salario)", v: 100 / 12, u: "%", norma: "CST art. 306", e: "c", nota: "30 días por año = 8,3333 %." },
+        { k: "cesantias", g: "Nómina", n: "Cesantías (1/12 del salario)", v: 100 / 12, u: "%", norma: "CST art. 249", e: "c", nota: "" },
+        { k: "intCes", g: "Nómina", n: "Intereses a las cesantías", v: 1, u: "%", norma: "Ley 52 de 1975", e: "c", nota: "12 % anual sobre las cesantías = 1 % mensual del salario." },
+        { k: "vacaciones", g: "Nómina", n: "Vacaciones (15 días hábiles por año)", v: 15 / 360 * 100, u: "%", norma: "CST art. 186", e: "c", nota: "15 ÷ 360 = 4,1667 % del salario (sin auxilio de transporte)." },
+        { k: "dotacionMes", g: "Nómina", n: "Dotación mensual equivalente", v: 80000, u: "COP", norma: "CST art. 230", e: "p", nota: "Tres entregas al año a quien gana hasta 2 SMMLV; el valor depende de tu compra." },
+        { k: "recDomFest", g: "Nómina", n: "Recargo por trabajo dominical o festivo", v: 90, u: "%", norma: "Ley 2466 de 2025 (90 % desde 1-jul-2026; 100 % desde 1-jul-2027)", url: U.rec, e: "v", nota: "Sube a 100 % el 1 de julio de 2027." }
+    ];
+    /* normas sin valor numérico que el proyecto debe cumplir */
+    const NORMAS = [
+        { g: "Importación", n: "Arancel de paneles (8541.43.00.00) e inversores (8504.40)", norma: "Decreto 1881 de 2021 (Arancel de Aduanas): gravamen 0 %", url: U.arancel, e: "v", nota: "Leído en el texto original del decreto; confirma si una norma posterior lo modificó y la subpartida exacta de tu inversor, baterías o estructuras." },
+        { g: "Importación", n: "Régimen de aduanas, declaración de importación y valor en aduana", norma: "Decreto 1165 de 2019 y Resolución DIAN 46 de 2019", e: "c", nota: "Trabaja con agente de aduanas; él liquida la declaración oficial." },
+        { g: "FNCE", n: "Exclusión de IVA y exención de arancel con certificado UPME", norma: "Arts. 12 y 13 Ley 1715 de 2014, Ley 2099 de 2021, Decreto 829 de 2020", url: U.d829, e: "v", nota: "El beneficiario es el INVERSIONISTA con certificado UPME vigente que lista cada bien. La exención de arancel exige certificado antes de importar (licencia previa en VUCE). Concepto DIAN 3086 de 2026." },
+        { g: "FNCE", n: "Devolución del IVA si el certificado llega después de pagar", norma: "Concepto DIAN 003086 de 2026", url: U.c3086, e: "v", nota: "Se solicita como pago de lo no debido dentro de 5 años, con certificación de contador o revisor fiscal." },
+        { g: "FNCE", n: "Depreciación acelerada para el inversionista", norma: "Art. 14 Ley 1715 de 2014, modificado por Ley 2099 de 2021", e: "c", nota: "Informativo para el cliente; no afecta tu costo." },
+        { g: "Facturación", n: "Factura electrónica de venta", norma: "Art. 616-1 ET y Resolución DIAN 000165 de 2023", e: "c", nota: "Toda venta y la cotización aceptada deben terminar en factura electrónica." },
+        { g: "Facturación", n: "Soporte de costos y deducciones", norma: "Art. 771-2 ET (factura) y art. 771-5 ET (pagos en efectivo)", e: "c", nota: "Sin factura o documento soporte, el costo puede perder su deducibilidad." },
+        { g: "Laboral", n: "Viáticos ocasionales no constituyen salario", norma: "CST art. 130", e: "c", nota: "Si son permanentes sí constituyen salario en la parte de manutención y alojamiento; este prototipo los trata como ocasionales." },
+        { g: "Laboral", n: "Reforma laboral: jornada y recargos", norma: "Ley 2466 de 2025", url: U.rec, e: "v", nota: "Recargo dominical 90 % desde 1-jul-2026 y 100 % desde 1-jul-2027. La jornada nocturna empieza a las 7:00 p. m. Las horas extra no están calculadas." },
+        { g: "Datos personales", n: "Tratamiento de datos de clientes", norma: "Ley 1581 de 2012 y Decreto 1377 de 2013", e: "c", nota: "Pide autorización al cliente antes de guardar sus datos." },
+        { g: "Reformas pendientes", n: "Nueva ley de financiamiento / posible emergencia económica", norma: "Anuncio del Gobierno tras la caída del Decreto 1390 de 2025", url: U.emerg, e: "p", nota: "Si se aprueba, pueden cambiar IVA, renta y retenciones. Revisa antes de cada cotización." }
+    ];
+    const PARAMS0 = {}; REG.forEach((r) => { PARAMS0[r.k] = r.v; });
+
+    /* ---------- proyecto de ejemplo: instalación residencial de 5,5 kWp ---------- */
+    function nuevoProyecto(nombre, par) {
+        return {
+            id: uid(), nombre: nombre || "Instalación residencial 5,5 kWp", cliente: "Cliente residencial (ejemplo)", ciudad: "Pereira, Risaralda",
+            fecha: new Date().toISOString().slice(0, 10), trm: par.trm, trmPago: 0, fnce: false, exclPct: 100, clienteRetiene: false,
+            imp: {
+                items: [
+                    { id: uid(), desc: "Panel solar monocristalino 550 W", sub: "8541.43.00.00", cant: 10, wp: 550, fob: 95, arancel: 0, fnce: true },
+                    { id: uid(), desc: "Inversor on-grid 5 kW", sub: "8504.40", cant: 1, wp: 0, fob: 650, arancel: 0, fnce: true }
+                ],
+                fleteUsd: 280, seguroPct: 0.5, origenUsd: 60, reservaPct: 1.5,
+                gastos: [
+                    { id: uid(), desc: "Agente de aduanas / agenciamiento", valor: 450000, iva: 19 },
+                    { id: uid(), desc: "Puerto, bodegaje y muellaje", valor: 300000, iva: 19 },
+                    { id: uid(), desc: "Transporte nacional puerto → Pereira", valor: 600000, iva: 19 },
+                    { id: uid(), desc: "Seguro de transporte nacional", valor: 80000, iva: 0 }
+                ]
+            },
+            locales: [
+                { id: uid(), desc: "Estructura de aluminio y fijaciones", cant: 1, precio: 950000, iva: 19, prov: "Proveedor local" },
+                { id: uid(), desc: "Cable solar 6 mm² (m)", cant: 100, precio: 4000, iva: 19, prov: "Proveedor local" },
+                { id: uid(), desc: "Protecciones DC/AC, breakers y conectores", cant: 1, precio: 250000, iva: 19, prov: "Proveedor local" }
+            ],
+            personal: [
+                { id: uid(), cargo: "Técnico instalador", tipo: "directa", salario: 1800000, riesgo: "V", personas: 2, dias: 3, domFest: 0 },
+                { id: uid(), cargo: "Ayudante de obra", tipo: "directa", salario: 1750905, riesgo: "V", personas: 1, dias: 3, domFest: 0 },
+                { id: uid(), cargo: "Ingeniero supervisor", tipo: "indirecta", salario: 4500000, riesgo: "III", personas: 1, dias: 1, domFest: 0 },
+                { id: uid(), cargo: "Gestión comercial y administrativa", tipo: "indirecta", salario: 2800000, riesgo: "I", personas: 1, dias: 1, domFest: 0 }
+            ],
+            contratistas: [{ id: uid(), desc: "Certificación RETIE / inspección eléctrica", valor: 400000, iva: 19 }],
+            viaticos: [
+                { id: uid(), desc: "Alimentación del equipo", personas: 3, dias: 3, valor: 45000 },
+                { id: uid(), desc: "Combustible y desplazamiento local", personas: 1, dias: 3, valor: 120000 }
+            ],
+            otros: [
+                { id: uid(), desc: "EPP, herramientas y consumibles", valor: 150000, iva: 19 },
+                { id: uid(), desc: "Trámite de conexión con el operador de red", valor: 300000, iva: 0 }
+            ],
+            overhead: {
+                pool: [
+                    { id: uid(), desc: "Arriendo de oficina y bodega", valor: 1800000 },
+                    { id: uid(), desc: "Servicios públicos e internet", valor: 600000 },
+                    { id: uid(), desc: "Contabilidad y asesoría", valor: 900000 },
+                    { id: uid(), desc: "Vehículo, software y seguros", valor: 1200000 }
+                ],
+                horasMes: 182, horasProyecto: 24
+            },
+            imprevistosPct: 3, garantiaPct: 2,
+            precio: { modo: "margen", margen: 25, manual: 0, comisionPct: 3, anticipoPct: 50, vigencia: 15 }
+        };
+    }
+
+    /* ======================================================================
+       MOTOR DE CÁLCULO (funciones puras)
+    ====================================================================== */
+    function costoMensualEmpleador(r, par) {
+        const sal = rd(num(r.salario));
+        const aux = sal <= 2 * par.smmlv ? rd(par.auxTransp) : 0;
+        const exo = !!par.exoneracion && sal < 10 * par.smmlv;
+        const arl = rd(sal * num(par["arl" + (r.riesgo || "I")]) / 100);
+        const pension = rd(sal * par.pension / 100), caja = rd(sal * par.caja / 100);
+        const salud = exo ? 0 : rd(sal * par.salud / 100), sena = exo ? 0 : rd(sal * par.sena / 100), icbf = exo ? 0 : rd(sal * par.icbf / 100);
+        const cargas = pension + arl + caja + salud + sena + icbf;
+        const baseP = sal + aux;
+        const prest = rd(baseP * par.prima / 100) + rd(baseP * par.cesantias / 100) + rd(baseP * par.intCes / 100);
+        const vac = rd(sal * par.vacaciones / 100);
+        const dot = sal <= 2 * par.smmlv ? rd(par.dotacionMes) : 0;
+        /* proporción variable con el salario: sirve para cargar los recargos dominicales */
+        const variable = sal > 0 ? (cargas + rd(sal * (par.prima + par.cesantias + par.intCes) / 100) + vac) / sal : 0;
+        return { sal, aux, cargas, prest, vac, dot, variable, total: sal + aux + cargas + prest + vac + dot };
+    }
+
+    function calcular(p, par, over) {
+        over = over || {};
+        const f = over.factor != null ? over.factor : 1;
+        const trm = (num(p.trm) || par.trm) * f;
+        const trmPago = (num(p.trmPago) > 0 ? num(p.trmPago) : (num(p.trm) || par.trm)) * f;
+        const R = { rows: {}, trm, trmPago };
+
+        /* --- importación y nacionalización --- */
+        const I = p.imp;
+        const fobI = I.items.map((it) => r2(num(it.cant) * num(it.fob)));
+        const fobUsd = r2(sum(fobI));
+        const seguroUsd = r2(fobUsd * num(I.seguroPct) / 100);
+        const extraUsd = r2(num(I.fleteUsd) + seguroUsd + num(I.origenUsd));
+        const cifUsd = r2(fobUsd + extraUsd);
+        const w = fobI.map((x) => Math.round(x * 100));
+        const cifCop = rd(cifUsd * trm), pagoCop = rd(cifUsd * trmPago);
+        const adu = repartir(cifCop, w), compra = repartir(pagoCop, w);
+        const gastosV = p.imp.gastos.map((g) => rd(num(g.valor)));
+        const gastosNac = sum(gastosV);
+        const ivaGastosL = p.imp.gastos.map((g, i) => rd(gastosV[i] * num(g.iva) / 100));
+        const ivaGastos = sum(ivaGastosL);
+        const gal = repartir(gastosNac, adu);
+        const reserva = rd(pagoCop * num(I.reservaPct) / 100);
+        const ral = repartir(reserva, adu);
+        let arancelT = 0, ivaImpT = 0, landedT = 0, kwp = 0, nPaneles = 0;
+        R.rows["imp.items"] = I.items.map((it, i) => {
+            const exento = !!(p.fnce && it.fnce);
+            const arancel = exento ? 0 : rd(adu[i] * num(it.arancel) / 100);
+            const ivaI = exento ? 0 : rd((adu[i] + arancel) * par.ivaImp / 100);
+            const landed = compra[i] + arancel + gal[i] + ral[i];
+            arancelT += arancel; ivaImpT += ivaI; landedT += landed;
+            if (num(it.wp) > 0) { kwp += num(it.cant) * num(it.wp) / 1000; nPaneles += num(it.cant); }
+            return { fobTot: fobI[i], cif: adu[i], arancelV: arancel, ivaV: ivaI, landed, unit: num(it.cant) > 0 ? rd(landed / num(it.cant)) : 0 };
+        });
+        R.rows["imp.gastos"] = ivaGastosL.map((v) => ({ ivaV: v }));
+        R.imp = { fobUsd, fobCop: rd(fobUsd * trmPago), extraCop: pagoCop - rd(fobUsd * trmPago), cifUsd, cifCop: pagoCop, valorAduana: cifCop, arancel: arancelT, ivaImp: ivaImpT, gastosNac, ivaGastos, reserva, total: landedT };
+
+        /* --- compras locales --- */
+        let ivaLoc = 0;
+        R.rows["locales"] = p.locales.map((l) => { const t = rd(num(l.cant) * num(l.precio)), iv = rd(t * num(l.iva) / 100); ivaLoc += iv; return { total: t, ivaV: iv }; });
+        const matLoc = sum(R.rows["locales"], (r) => r.total);
+
+        /* --- mano de obra --- */
+        let moDir = 0, moInd = 0;
+        R.rows["personal"] = p.personal.map((r) => {
+            const c = costoMensualEmpleador(r, par);
+            const dia = par.diasMes > 0 ? rd(c.total / par.diasMes) : 0;
+            const recargo = rd((c.sal / 30) * num(par.recDomFest) / 100 * num(r.domFest) * num(r.personas) * (1 + c.variable));
+            const tot = dia * num(r.personas) * num(r.dias) + recargo;
+            if (r.tipo === "indirecta") { moInd += tot; } else { moDir += tot; }
+            return { mensual: c.total, factor: c.sal > 0 ? (c.total / c.sal - 1) * 100 : 0, dia, recargo, total: tot };
+        });
+        let ivaCon = 0;
+        R.rows["contratistas"] = p.contratistas.map((c) => { const v = rd(num(c.valor)), iv = rd(v * num(c.iva) / 100); ivaCon += iv; return { ivaV: iv, total: v }; });
+        const contr = sum(R.rows["contratistas"], (r) => r.total);
+        R.rows["viaticos"] = p.viaticos.map((v) => ({ total: rd(num(v.personas) * num(v.dias) * num(v.valor)) }));
+        const viat = sum(R.rows["viaticos"], (r) => r.total);
+
+        /* --- otros costos e indirectos --- */
+        let ivaOtros = 0, otrosC = 0;
+        R.rows["otros"] = p.otros.map((o) => { const v = rd(num(o.valor)), iv = rd(v * num(o.iva) / 100); ivaOtros += iv; otrosC += v; return { ivaV: iv }; });
+        const pool = sum(p.overhead.pool, (x) => rd(num(x.valor)));
+        const hm = num(p.overhead.horasMes), hp = num(p.overhead.horasProyecto);
+        const ovh = hm > 0 ? rd(pool * hp / hm) : 0;
+        const ovhPct = hm > 0 ? hp / hm * 100 : 0;
+
+        /* --- IVA: prorrateo entre ventas gravadas y excluidas (arts. 488 y 490 ET) --- */
+        const exclPct = p.fnce ? Math.min(100, Math.max(0, num(p.exclPct))) : 0;
+        const ivaPagado = ivaImpT + ivaGastos + ivaLoc + ivaCon + ivaOtros;
+        const ivaDesc = par.ivaDescontable ? rd(ivaPagado * (100 - exclPct) / 100) : 0;
+        const ivaCosto = ivaPagado - ivaDesc;
+
+        const base = landedT + matLoc + moDir + moInd + contr + viat + otrosC + ovh + ivaCosto;
+        const imprev = rd(base * num(p.imprevistosPct) / 100);
+        const gar = rd(base * num(p.garantiaPct) / 100);
+        const gmf = rd((base + imprev + gar) * par.gmf / 100);
+        const C = base + imprev + gar + gmf;
+
+        /* --- precio, impuestos y utilidad --- */
+        const pr = p.precio, com = num(pr.comisionPct) / 100, icaT = par.ica / 100 * (1 + par.icaComp / 100), m = num(pr.margen) / 100;
+        let precio, error = "";
+        if (over.precio != null) { precio = over.precio; }
+        else if (pr.modo === "manual") { precio = rd(num(pr.manual)); }
+        else {
+            const den = 1 - m - com - icaT;
+            if (den <= 0) { precio = 0; error = "El margen, la comisión y el ICA suman 100 % o más del precio: no se puede calcular. Baja el margen objetivo."; }
+            else { precio = Math.ceil(Math.round(C / den * 1e6) / 1e6); }
+        }
+        const comision = rd(precio * com), icaV = rd(precio * icaT);
+        const uai = precio - C - comision - icaV;
+        const renta = rd(Math.max(0, uai) * par.renta / 100);
+        const neta = uai - renta;
+        const shareEq = base > 0 ? (landedT + matLoc) / base : 0;
+        const precioEq = rd(precio * shareEq), precioServ = precio - precioEq;
+        const excluido = rd(precio * exclPct / 100), gravado = precio - excluido;
+        const ivaGen = rd(gravado * par.iva / 100);
+        const total = precio + ivaGen;
+        const ivaPagar = ivaGen - ivaDesc;
+        const baseCompra = rd(par.baseReteCompra * par.uvt), baseServ = rd(par.baseReteServ * par.uvt);
+        const rf = p.clienteRetiene ? (precioEq >= baseCompra ? rd(precioEq * par.reteCompra / 100) : 0) + (precioServ >= baseServ ? rd(precioServ * par.reteServ / 100) : 0) : 0;
+        const rica = p.clienteRetiene ? rd(precio * par.reteIca / 100) : 0;
+        const riva = p.clienteRetiene ? rd(ivaGen * par.reteIva / 100) : 0;
+        const salidasImp = pagoCop + arancelT + ivaImpT + gastosNac + ivaGastos;
+        const anticipo = rd(total * num(pr.anticipoPct) / 100);
+
+        Object.assign(R, {
+            matImp: landedT, matLoc, moDir, moInd, contr, viat, otrosC, ovh, ovhPct, pool, ivaCosto, ivaPagado, imprev, gar, gmf, base, C,
+            precio, comision, icaV, uai, renta, neta, precioEq, precioServ, shareEq, excluido, gravado, ivaPct: par.iva, ivaGen, total, ivaDesc, ivaPagar,
+            ivaPagarForm: Math.round(ivaPagar / 1000) * 1000, rentaForm: Math.round(renta / 1000) * 1000,
+            rf, rica, riva, neto: total - rf - rica - riva, salidasImp, anticipo, capital: Math.max(0, salidasImp - anticipo),
+            ahorroCliente: p.fnce ? rd(excluido * par.deduccion / 100 * par.renta / 100) : 0,
+            kwp, nPaneles, error,
+            margenUai: precio > 0 ? uai / precio * 100 : null, margenNeto: precio > 0 ? neta / precio * 100 : null,
+            costoKwp: kwp > 0 ? rd(C / kwp) : null, precioKwp: kwp > 0 ? rd(precio / kwp) : null,
+            minimo: 1 - com - icaT > 0 ? Math.ceil(Math.round(C / (1 - com - icaT) * 1e6) / 1e6) : 0
+        });
+        R.pct = {};
+        ["precio", "matImp", "matLoc", "moDir", "moInd", "contr", "viat", "otrosC", "ovh", "ivaCosto", "imprev", "gar", "gmf", "C", "comision", "icaV", "uai", "renta", "neta"].forEach((k) => { R.pct[k] = precio > 0 ? R[k] / precio * 100 : null; });
+        R.bar = {};
+        ["matImp", "matLoc", "moDir", "moInd", "contr", "viat", "otrosC", "ovh", "ivaCosto", "imprev"].forEach((k) => { R.bar[k] = C > 0 ? R[k] / C * 100 : 0; });
+        return R;
+    }
+
+    function sensibilidad(p, par, R) {
+        return [-10, 0, 10, 20].map((v) => {
+            const r = calcular(p, par, { factor: 1 + v / 100, precio: R.precio });
+            return { etiqueta: (v > 0 ? "+" : "") + v + " %", trm: r.trm, costo: r.C, neta: r.neta, margen: r.margenNeto };
+        });
+    }
+
+    /* ======================================================================
+       PRUEBAS: valores calculados por separado (Python, Decimal) con los parámetros por defecto
+    ====================================================================== */
+    const ESPERADO = { cifCop: 7792000, matImp: 9338880, matLoc: 1600000, moDir: 1209141, moInd: 479963, contr: 400000, viat: 765000, otrosC: 450000, ovh: 593407, ivaPagado: 2145480, imprev: 445092, gar: 296728, gmf: 62313, C: 15640524, precio: 21936219, comision: 658087, icaV: 153554, uai: 5484054, renta: 1919419, neta: 3564635, ivaGen: 4167882, total: 26104101, ivaPagar: 2022402 };
+
+    function ejecutarPruebas() {
+        const par = Object.assign({}, PARAMS0), res = [];
+        const ok = (nombre, cond, det) => res.push({ nombre, ok: !!cond, det: det || "" });
+        const p = nuevoProyecto("Prueba", par), R = calcular(p, par);
+        Object.keys(ESPERADO).forEach((k) => {
+            const v = k === "cifCop" ? R.imp.valorAduana : R[k];
+            ok("Caso base: " + k + " = " + fM(ESPERADO[k]), v === ESPERADO[k], "obtenido " + fM(v));
+        });
+        ok("Cuadre: costo = suma de sus componentes", R.C === R.matImp + R.matLoc + R.moDir + R.moInd + R.contr + R.viat + R.otrosC + R.ovh + R.ivaCosto + R.imprev + R.gar + R.gmf);
+        ok("Cuadre: precio − costo − comisión − ICA − renta = utilidad neta", R.precio - R.C - R.comision - R.icaV - R.renta === R.neta);
+        ok("Cuadre: el margen objetivo (25 %) se cumple con diferencia menor a 0,001 puntos (efecto del redondeo al peso)", Math.abs(R.margenUai - 25) < 0.001, fP(R.margenUai, 5));
+        ok("Repartir: la suma da exactamente el total", sum(repartir(1000001, [1, 1, 1])) === 1000001 && sum(repartir(7792000, [95000, 65000])) === 7792000);
+        const f = Object.assign({}, p, { fnce: true, exclPct: 100 }); const Rf = calcular(f, par);
+        ok("Certificado UPME 100 %: IVA de importación = 0 y IVA generado = 0", Rf.imp.ivaImp === 0 && Rf.ivaGen === 0);
+        ok("Certificado UPME 100 %: el IVA pagado en compras locales no se descuenta y pasa a costo", Rf.ivaDesc === 0 && Rf.ivaCosto === Rf.ivaPagado && Rf.ivaPagado > 0);
+        const f50 = Object.assign({}, p, { fnce: true, exclPct: 50 }); const R50 = calcular(f50, par);
+        ok("Venta mixta (50 % excluida): el IVA descontable se prorratea al 50 %", R50.ivaDesc === rd(R50.ivaPagado * 0.5) && R50.ivaCosto === R50.ivaPagado - R50.ivaDesc);
+        const a = JSON.parse(JSON.stringify(p)); a.imp.items[1].arancel = 5; const Ra = calcular(a, par);
+        ok("Arancel 5 % sobre inversor: arancel = 5 % del valor en aduana e IVA sobre (aduana + arancel)", Ra.imp.arancel === rd(Ra.rows["imp.items"][1].cif * 0.05) && Ra.rows["imp.items"][1].ivaV === rd((Ra.rows["imp.items"][1].cif + Ra.imp.arancel) * 0.19));
+        const t = JSON.parse(JSON.stringify(p)); t.trmPago = 4100; const Rt = calcular(t, par);
+        ok("TRM de pago distinta: el IVA se liquida con la TRM aduanera y la compra con la de pago", Rt.imp.valorAduana === 7792000 && Rt.imp.cifCop === rd(1948 * 4100));
+        const d = JSON.parse(JSON.stringify(p)); d.personal[0].domFest = 1; const Rd = calcular(d, par);
+        ok("Recargo dominical 90 % (Ley 2466): suma costo directo", Rd.moDir > R.moDir, "+" + fM(Rd.moDir - R.moDir));
+        const m = costoMensualEmpleador({ salario: 1800000, riesgo: "V" }, par);
+        ok("Nómina 1.800.000 riesgo V: costo mensual del empleador = $2.979.382", m.total === 2979382, fM(m.total));
+        const alto = costoMensualEmpleador({ salario: 20000000, riesgo: "I" }, par);
+        ok("Salario ≥ 10 SMMLV: paga salud, SENA e ICBF y no recibe auxilio de transporte", alto.aux === 0 && alto.cargas === rd(20000000 * (par.pension + par.salud + par.caja + par.sena + par.icbf + par.arlI) / 100));
+        const cr = JSON.parse(JSON.stringify(p)); cr.clienteRetiene = true; const Rr = calcular(cr, par);
+        ok("Cliente retenedor: ReteIVA = 15 % del IVA generado", Rr.riva === rd(Rr.ivaGen * 0.15));
+        const bad = JSON.parse(JSON.stringify(p)); bad.precio.margen = 97; ok("Margen imposible (97 %): muestra error y no calcula precio", calcular(bad, par).error !== "");
+        return res;
+    }
+
+    /* ======================================================================
+       ESTADO Y ALMACENAMIENTO
+    ====================================================================== */
+    const CLAVE = "solarcost.total.v2";
+    let E = null, R = null, tab = "proyecto", memoria = null;
+
+    function leer() { try { return localStorage.getItem(CLAVE); } catch (e) { return memoria; } }
+    function guardar() { const t = JSON.stringify(E); try { localStorage.setItem(CLAVE, t); } catch (e) { memoria = t; } }
+    function cargar() {
+        const c = leer();
+        if (c) { try { const o = JSON.parse(c); if (o && o.params && Array.isArray(o.proyectos) && o.proyectos.length) { o.params = Object.assign({}, PARAMS0, o.params); return o; } } catch (e) { /* datos dañados */ } }
+        const par = Object.assign({}, PARAMS0), p = nuevoProyecto("", par);
+        return { params: par, proyectos: [p], activo: p.id };
+    }
+    const P = () => E.proyectos.find((x) => x.id === E.activo) || E.proyectos[0];
+    const getPath = (o, path) => path.split(".").reduce((a, k) => (a == null ? a : a[k]), o);
+    const setPath = (o, path, v) => { const ks = path.split("."); const u = ks.pop(); ks.reduce((a, k) => a[k], o)[u] = v; };
+
+    /* ======================================================================
+       INTERFAZ
+    ====================================================================== */
+    const TABS = [["proyecto", "1 · Proyecto"], ["importacion", "2 · Importación"], ["locales", "3 · Compras locales"], ["mano", "4 · Mano de obra y viáticos"], ["otros", "5 · Otros costos"], ["precio", "6 · Precio y cotización"], ["resultados", "7 · Resultados"], ["params", "8 · Parámetros"], ["normas", "9 · Normas y pruebas"]];
+
+    const NUEVAS = {
+        "imp.items": () => ({ id: uid(), desc: "", sub: "", cant: 1, wp: 0, fob: 0, arancel: 0, fnce: false }),
+        "imp.gastos": () => ({ id: uid(), desc: "", valor: 0, iva: 19 }),
+        "locales": () => ({ id: uid(), desc: "", cant: 1, precio: 0, iva: 19, prov: "" }),
+        "personal": () => ({ id: uid(), cargo: "", tipo: "directa", salario: 1750905, riesgo: "V", personas: 1, dias: 1, domFest: 0 }),
+        "contratistas": () => ({ id: uid(), desc: "", valor: 0, iva: 19 }),
+        "viaticos": () => ({ id: uid(), desc: "", personas: 1, dias: 1, valor: 0 }),
+        "otros": () => ({ id: uid(), desc: "", valor: 0, iva: 19 }),
+        "overhead.pool": () => ({ id: uid(), desc: "", valor: 0 })
+    };
+
+    function entrada(path, i, c, v) {
+        const dp = path + "." + i + "." + c.k;
+        if (c.t === "chk") { return '<input type="checkbox" data-p="' + dp + '"' + (v ? " checked" : "") + ' aria-label="' + esc(c.l) + '">'; }
+        if (c.t === "sel") { return '<select data-p="' + dp + '" aria-label="' + esc(c.l) + '">' + c.o.map((o) => '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select>"; }
+        if (c.t === "text") { return '<input type="text" class="ancho" data-p="' + dp + '" value="' + esc(v) + '" aria-label="' + esc(c.l) + '">'; }
+        return '<input type="number" step="any" min="0" data-p="' + dp + '" value="' + esc(v) + '" aria-label="' + esc(c.l) + '">';
+    }
+
+    function tabla(path, cols, vacio) {
+        const lista = getPath(P(), path);
+        const head = cols.map((c) => "<th" + (c.t === "c" ? ' class="num"' : "") + (c.h ? ' title="' + esc(c.h) + '"' : "") + ">" + esc(c.l) + "</th>").join("");
+        const filas = lista.map((r, i) => "<tr>" + cols.map((c) => (c.t === "c"
+            ? '<td class="num"><span data-c="' + path + "|" + i + "|" + c.k + '" data-f="' + c.f + '"></span></td>'
+            : "<td>" + entrada(path, i, c, r[c.k]) + "</td>")).join("") +
+            '<td><button type="button" class="btn btn-sm btn-peligro" data-act="del" data-path="' + path + '" data-i="' + i + '" aria-label="Quitar fila">×</button></td></tr>').join("");
+        return '<div class="tabla-wrap"><table class="tabla-edit"><thead><tr>' + head + "<th></th></tr></thead><tbody>" +
+            (filas || '<tr><td colspan="' + (cols.length + 1) + '" class="vacio">' + (vacio || "Sin filas.") + "</td></tr>") + "</tbody></table></div>" +
+            '<p style="margin:8px 0 22px"><button type="button" class="btn btn-sm btn-borde-oscuro" data-act="add" data-path="' + path + '">+ Agregar fila</button></p>';
+    }
+
+    function campo(label, path, tipo, ayuda, extra) {
+        const v = getPath(P(), path);
+        return '<div class="campo"><label>' + esc(label) + "</label>" +
+            (tipo === "chk" ? '<label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" data-p="' + path + '"' + (v ? " checked" : "") + (path === "fnce" ? ' data-render="1"' : "") + "> " + esc(extra || "Sí") + "</label>"
+                : tipo === "text" ? '<input type="text" data-p="' + path + '" value="' + esc(v) + '">'
+                    : tipo === "date" ? '<input type="date" data-p="' + path + '" value="' + esc(v) + '">'
+                        : '<input type="number" step="any" min="0" data-p="' + path + '" value="' + esc(v) + '">') +
+            (ayuda ? '<small class="ayuda">' + esc(ayuda) + "</small>" : "") + "</div>";
+    }
+
+    const S = (k, f) => '<span data-s="' + k + '" data-f="' + (f || "m") + '"></span>';
+    const kpiS = (titulo, clave, nota, f) => '<div class="kpi"><span class="k-t">' + esc(titulo) + "</span><strong>" + S(clave, f) + "</strong>" + (nota ? "<small>" + esc(nota) + "</small>" : "") + "</div>";
+    const BADGE = { v: ["Verificado", "est-v"], c: ["Confirmar", "est-c"], p: ["Por confirmar", "est-p"] };
+    const badge = (e) => '<span class="est ' + BADGE[e][1] + '">' + BADGE[e][0] + "</span>";
+    const enlace = (u) => (u ? ' · <a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">fuente</a>' : "");
+    const shown = (v) => (typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 1e6) / 1e6 : v);
+
+    function filaParam(r) {
+        const v = E.params[r.k];
+        const ent = typeof r.v === "boolean"
+            ? '<label style="font-weight:400"><input type="checkbox" data-par="' + r.k + '"' + (v ? " checked" : "") + "> Sí</label>"
+            : '<input type="number" step="any" min="0" data-par="' + r.k + '" value="' + esc(shown(v)) + '" aria-label="' + esc(r.n) + '">';
+        return "<tr><td><strong>" + esc(r.n) + "</strong>" + (r.nota ? '<small class="ayuda">' + esc(r.nota) + "</small>" : "") + "</td><td>" + ent + " <small>" + esc(r.u) + "</small></td><td>" + esc(r.norma) + enlace(r.url) + "</td><td>" + badge(r.e) + "</td></tr>";
+    }
+
+    const VISTAS = {
+        proyecto() {
+            return '<div class="callout"><strong>Cómo usarlo.</strong> Recorre las pestañas en orden: <b>importación</b>, <b>compras locales</b>, <b>mano de obra y viáticos</b>, <b>otros costos</b>; en <b>precio y cotización</b> se calcula el precio, y en <b>resultados</b> los impuestos y la utilidad. Cada parámetro legal está en la pestaña <b>Parámetros</b> con su norma y su estado de verificación. Los valores de ejemplo son supuestos: cámbialos por los tuyos.</div>' +
+                '<div class="form-grid">' + campo("Nombre del proyecto", "nombre", "text") + campo("Cliente", "cliente", "text") + campo("Ciudad", "ciudad", "text") + campo("Fecha de la cotización", "fecha", "date") +
+                campo("TRM aduanera (COP por USD)", "trm", "num", "Base del valor en aduana, arancel e IVA de importación.") +
+                campo("TRM de pago al proveedor (0 = igual a la aduanera)", "trmPago", "num", "Si pagas el giro otro día, escribe la TRM de ese día: define el costo real de la compra.") +
+                '<div class="campo"><label>Potencia del sistema</label><div class="total-vivo">' + S("kwp", "n") + " kWp · " + S("nPaneles", "n") + " paneles</div></div>" +
+                campo("Proyecto con certificado UPME (Ley 1715)", "fnce", "chk", "El beneficio es del cliente inversionista, con certificado vigente que liste cada bien. Marca esta casilla solo si lo tiene.", "Sí, aplica exclusión de IVA y exención de arancel") +
+                (P().fnce ? campo("% de la venta cubierto por el certificado", "exclPct", "num", "Si el certificado solo cubre equipos y no la instalación, baja este porcentaje. El IVA descontable se prorratea (art. 490 ET).") : "") +
+                campo("El cliente es agente retenedor", "clienteRetiene", "chk", "Si es empresa, te practica retención en la fuente, ReteICA y ReteIVA (flujo de caja, no costo).", "Sí, retiene impuestos") + "</div>" +
+                '<p class="ayuda" style="margin-top:14px">Los incentivos de la Ley 1715 de 2014 y la Ley 2099 de 2021 requieren el certificado de la UPME (Decreto 829 de 2020). Para la exención de arancel el certificado debe existir antes de importar.</p>';
+        },
+
+        importacion() {
+            const items = [
+                { k: "desc", l: "Descripción", t: "text" }, { k: "sub", l: "Subpartida", t: "text", h: "Subpartida arancelaria" }, { k: "cant", l: "Cant." }, { k: "wp", l: "Wp por unidad", h: "Potencia por unidad; solo para paneles" }, { k: "fob", l: "FOB USD/u" },
+                { k: "arancel", l: "Arancel %" }, { k: "fnce", l: "En certificado UPME", t: "chk" },
+                { k: "fobTot", l: "FOB total", t: "c", f: "u" }, { k: "cif", l: "Valor en aduana", t: "c", f: "m" }, { k: "arancelV", l: "Arancel", t: "c", f: "m" }, { k: "ivaV", l: "IVA importación", t: "c", f: "m" },
+                { k: "landed", l: "Costo nacionalizado", t: "c", f: "m" }, { k: "unit", l: "Costo por unidad", t: "c", f: "m" }];
+            const gastos = [{ k: "desc", l: "Concepto", t: "text" }, { k: "valor", l: "Valor COP" }, { k: "iva", l: "IVA %" }, { k: "ivaV", l: "IVA", t: "c", f: "m" }];
+            return '<div class="callout">Arancel de paneles (8541.43) e inversores (8504.40): <b>0 %</b> según el Decreto 1881 de 2021. El IVA de importación se liquida sobre <b>valor en aduana + arancel</b> (art. 459 ET). El transporte nacional y los gastos de nacionalización no entran en esa base.</div>' +
+                "<h2 class=\"sub\">Equipos importados</h2>" + tabla("imp.items", items, "Agrega paneles, inversores u otros equipos importados.") +
+                '<h2 class="sub">Embarque (costos internacionales)</h2><div class="form-grid">' + campo("Flete internacional (USD)", "imp.fleteUsd", "num") + campo("Seguro internacional (% del FOB)", "imp.seguroPct", "num") +
+                campo("Gastos en origen (USD)", "imp.origenUsd", "num", "Embalaje, transporte interno y trámites en el país de origen: hacen parte del valor en aduana.") + campo("Reserva cambiaria y costo financiero (% del pago)", "imp.reservaPct", "num", "Provisión interna; no es un impuesto.") + "</div>" +
+                '<h2 class="sub">Gastos de nacionalización en Colombia</h2>' + tabla("imp.gastos", gastos) +
+                '<div class="kpis">' + kpiS("Pago al exterior (COP)", "imp.cifCop", "Con la TRM de pago") + kpiS("Valor en aduana", "imp.valorAduana", "Con la TRM aduanera") + kpiS("Aranceles", "imp.arancel") + kpiS("IVA de importación", "imp.ivaImp", "Descontable si aplica") + kpiS("Gastos de nacionalización", "imp.gastosNac") + kpiS("Costo total nacionalizado", "imp.total", "Sin IVA") + "</div>";
+        },
+
+        locales() {
+            const cols = [{ k: "desc", l: "Descripción", t: "text" }, { k: "cant", l: "Cant." }, { k: "precio", l: "Valor unitario (sin IVA)" }, { k: "iva", l: "IVA %" }, { k: "prov", l: "Proveedor", t: "text" }, { k: "total", l: "Total sin IVA", t: "c", f: "m" }, { k: "ivaV", l: "IVA", t: "c", f: "m" }];
+            return '<p class="ayuda" style="margin-bottom:10px">Materiales comprados en Colombia con factura electrónica. El IVA se separa: si es descontable no es costo (art. 488 ET).</p>' + tabla("locales", cols) + '<div class="kpis">' + kpiS("Compras locales (sin IVA)", "matLoc") + "</div>";
+        },
+
+        mano() {
+            const personal = [{ k: "cargo", l: "Cargo", t: "text" }, { k: "tipo", l: "Tipo", t: "sel", o: [["directa", "Directa"], ["indirecta", "Indirecta"]] }, { k: "salario", l: "Salario mensual" },
+                { k: "riesgo", l: "Riesgo ARL", t: "sel", o: [["I", "I (oficina)"], ["III", "III (supervisión)"], ["V", "V (alturas)"]] }, { k: "personas", l: "Personas" }, { k: "dias", l: "Días en el proyecto" }, { k: "domFest", l: "Días dominical o festivo", h: "Recargo Ley 2466 de 2025" },
+                { k: "factor", l: "Cargas y prestaciones", t: "c", f: "p" }, { k: "mensual", l: "Costo mensual empleador", t: "c", f: "m" }, { k: "dia", l: "Costo por día", t: "c", f: "m" }, { k: "recargo", l: "Recargo dominical", t: "c", f: "m" }, { k: "total", l: "Costo en el proyecto", t: "c", f: "m" }];
+            const contr = [{ k: "desc", l: "Concepto", t: "text" }, { k: "valor", l: "Valor COP" }, { k: "iva", l: "IVA %" }, { k: "ivaV", l: "IVA", t: "c", f: "m" }];
+            const viat = [{ k: "desc", l: "Concepto", t: "text" }, { k: "personas", l: "Personas" }, { k: "dias", l: "Días" }, { k: "valor", l: "Valor diario por persona" }, { k: "total", l: "Total", t: "c", f: "m" }];
+            return '<h2 class="sub">Personal propio (nómina)</h2><p class="ayuda" style="margin-bottom:8px">El costo mensual suma salario, auxilio de transporte (hasta 2 SMMLV), pensión, ARL, caja, salud/SENA/ICBF si no hay exoneración, prima, cesantías, intereses, vacaciones y dotación. Se divide entre los días laborales y se multiplica por personas y días. «Directa» es quien instala; «indirecta» es supervisión y administración.</p>' +
+                tabla("personal", personal) + '<h2 class="sub">Contratistas</h2>' + tabla("contratistas", contr) + '<h2 class="sub">Viáticos y desplazamientos</h2><p class="ayuda" style="margin-bottom:8px">Tratados como viáticos ocasionales (CST art. 130): no generan aportes ni prestaciones.</p>' + tabla("viaticos", viat) +
+                '<div class="kpis">' + kpiS("Mano de obra directa", "moDir") + kpiS("Mano de obra indirecta", "moInd") + kpiS("Contratistas", "contr") + kpiS("Viáticos", "viat") + "</div>";
+        },
+
+        otros() {
+            const o = [{ k: "desc", l: "Concepto", t: "text" }, { k: "valor", l: "Valor COP" }, { k: "iva", l: "IVA %" }, { k: "ivaV", l: "IVA", t: "c", f: "m" }];
+            const pool = [{ k: "desc", l: "Concepto mensual", t: "text" }, { k: "valor", l: "Valor mensual COP" }];
+            return '<h2 class="sub">Herramientas, permisos, certificaciones y trámites</h2>' + tabla("otros", o) +
+                '<h2 class="sub">Costos indirectos de la empresa (se reparten por horas)</h2><p class="ayuda" style="margin-bottom:8px">Valor mensual × (horas del proyecto ÷ horas del mes). Con la jornada de 42 horas semanales, el mes tiene 182 horas.</p>' +
+                tabla("overhead.pool", pool) + '<div class="form-grid">' + campo("Horas totales del mes", "overhead.horasMes", "num", "42 horas × 52 semanas ÷ 12 meses = 182") + campo("Horas que ocupa este proyecto", "overhead.horasProyecto", "num") + "</div>" +
+                '<div class="kpis">' + kpiS("Costos indirectos del mes", "pool") + kpiS("Parte asignada al proyecto", "ovhPct", "% de las horas", "p") + kpiS("Valor asignado", "ovh") + "</div>" +
+                '<h2 class="sub">Reservas</h2><div class="form-grid">' + campo("Imprevistos (% del costo)", "imprevistosPct", "num") + campo("Garantía y posventa (% del costo)", "garantiaPct", "num") + "</div>" +
+                '<div class="kpis">' + kpiS("Imprevistos", "imprev") + kpiS("Garantía y posventa", "gar") + kpiS("GMF 4×1000", "gmf", "Sobre los pagos") + "</div>";
+        },
+
+        precio() {
+            const pr = P().precio;
+            return '<div id="errPrecio" class="alerta critica" hidden></div><div class="form-grid">' +
+                '<div class="campo"><label>Cómo fijar el precio</label><select data-p="precio.modo" data-render="1"><option value="margen"' + (pr.modo === "margen" ? " selected" : "") + '>Por margen objetivo (el sistema calcula el precio)</option><option value="manual"' + (pr.modo === "manual" ? " selected" : "") + ">Precio manual (tú lo escribes)</option></select></div>" +
+                (pr.modo === "margen" ? campo("Margen objetivo antes de renta (% del precio)", "precio.margen", "num", "Utilidad antes de renta ÷ precio sin IVA. El precio se redondea hacia arriba al peso.") : campo("Precio de venta sin IVA (COP)", "precio.manual", "num", "El sistema calcula la utilidad que resulta.")) +
+                campo("Comisión comercial (% del precio)", "precio.comisionPct", "num") + campo("Anticipo del cliente (% del total)", "precio.anticipoPct", "num") + campo("Vigencia de la cotización (días)", "precio.vigencia", "num") + "</div>" +
+                '<h2 class="sub">Cotización al cliente</h2><div class="tabla-wrap"><table><tbody>' +
+                "<tr><td>Suministro de equipos y materiales</td><td class=\"num\">" + S("precioEq") + "</td></tr><tr><td>Instalación, ingeniería y puesta en marcha</td><td class=\"num\">" + S("precioServ") + "</td></tr>" +
+                '<tr class="total"><td>Subtotal sin IVA</td><td class="num">' + S("precio") + "</td></tr><tr><td>Valor excluido de IVA (certificado UPME)</td><td class=\"num\">" + S("excluido") + "</td></tr><tr><td>IVA <span data-s=\"ivaPct\" data-f=\"p\"></span> sobre la parte gravada</td><td class=\"num\">" + S("ivaGen") + '</td></tr><tr class="total"><td>Total a pagar por el cliente</td><td class="num">' + S("total") + "</td></tr>" +
+                "<tr><td>Anticipo (<span data-s=\"anticipoPct\" data-f=\"p\"></span>)</td><td class=\"num\">" + S("anticipo") + "</td></tr></tbody></table></div>" +
+                '<div class="kpis" style="margin-top:16px">' + kpiS("Precio por kWp", "precioKwp") + kpiS("Costo por kWp", "costoKwp") + kpiS("Precio mínimo sin pérdida", "minimo", "Sin IVA, antes de renta") + "</div>" +
+                '<p style="margin-top:12px" class="acciones"><button type="button" class="btn btn-primario" data-act="imprimir" data-modo="cot">Imprimir / guardar cotización en PDF</button></p>';
+        },
+
+        resultados() {
+            const fila = (txt, k, cls) => '<tr class="' + (cls || "") + '"><td>' + txt + '</td><td class="num">' + S(k) + '</td><td class="num">' + S("pct." + k, "p") + "</td></tr>";
+            const barras = [["matImp", "Materiales importados"], ["matLoc", "Materiales locales"], ["moDir", "Mano de obra directa"], ["moInd", "Mano de obra indirecta"], ["contr", "Contratistas"], ["viat", "Viáticos"], ["otrosC", "Herramientas y permisos"], ["ovh", "Costos indirectos"], ["ivaCosto", "IVA no descontable"], ["imprev", "Imprevistos"]];
+            return '<div class="kpis">' + kpiS("Costo total", "C") + kpiS("Precio sin IVA", "precio") + kpiS("Utilidad antes de renta", "uai") + kpiS("Utilidad neta", "neta") + kpiS("Margen neto", "margenNeto", "", "p") + "</div>" +
+                '<h2 class="sub">De dónde sale la utilidad</h2><div class="tabla-wrap"><table><thead><tr><th>Concepto</th><th class="num">Valor</th><th class="num">% del precio</th></tr></thead><tbody>' +
+                fila("Precio de venta sin IVA", "precio", "total") + fila("(−) Materiales importados, ya nacionalizados", "matImp") + fila("(−) Materiales y compras locales", "matLoc") + fila("(−) Mano de obra directa (salarios y prestaciones)", "moDir") +
+                fila("(−) Mano de obra indirecta (supervisión y administración)", "moInd") + fila("(−) Contratistas", "contr") + fila("(−) Viáticos y desplazamientos", "viat") + fila("(−) Herramientas, permisos y certificaciones", "otrosC") +
+                fila("(−) Costos indirectos de la empresa", "ovh") + fila("(−) IVA no descontable (mayor costo)", "ivaCosto") + fila("(−) Imprevistos", "imprev") + fila("(−) Garantía y posventa", "gar") + fila("(−) GMF 4×1000", "gmf") + fila("= Costo total", "C", "total") +
+                fila("(−) Comisión comercial", "comision") + fila("(−) Impuesto de industria y comercio (ICA)", "icaV") + fila("= Utilidad antes de renta", "uai", "total") + fila("(−) Impuesto de renta", "renta") + fila("= Utilidad neta", "neta", "total") +
+                '</tbody></table></div><h2 class="sub">Composición del costo</h2><div class="barras-h">' + barras.map((b) => '<div class="barra-fila"><span>' + b[1] + '</span><div class="barra"><i data-w="bar.' + b[0] + '" style="width:0"></i></div><strong class="num">' + S(b[0]) + "</strong></div>").join("") + "</div>" +
+                '<h2 class="sub">IVA (arts. 468, 488 y 490 ET)</h2><div class="tabla-wrap"><table><tbody><tr><td>IVA generado en la venta</td><td class="num">' + S("ivaGen") + "</td></tr><tr><td>IVA pagado en importación, gastos, compras y contratistas</td><td class=\"num\">" + S("ivaPagado") + "</td></tr><tr><td>(−) De ese IVA, el descontable</td><td class=\"num\">" + S("ivaDesc") + "</td></tr><tr><td>El resto (no descontable) se lleva al costo</td><td class=\"num\">" + S("ivaCosto") + '</td></tr><tr class="total"><td>IVA por pagar (si es negativo, saldo a favor)</td><td class="num">' + S("ivaPagar") + "</td></tr><tr><td>Valor en el formulario (aproximado al múltiplo de mil, art. 577 ET)</td><td class=\"num\">" + S("ivaPagarForm") + "</td></tr></tbody></table></div>" +
+                '<h2 class="sub">Renta del proyecto</h2><div class="tabla-wrap"><table><tbody><tr><td>Impuesto de renta estimado (35 % de la utilidad antes de renta)</td><td class="num">' + S("renta") + "</td></tr><tr><td>Valor en el formulario (múltiplo de mil)</td><td class=\"num\">" + S("rentaForm") + "</td></tr><tr><td>Referencia para el cliente con certificado UPME: ahorro máximo teórico en renta (50 % de la inversión × 35 %, repartido en hasta 15 años y limitado al 50 % de su renta líquida anual)</td><td class=\"num\">" + S("ahorroCliente") + "</td></tr></tbody></table></div>" +
+                '<h2 class="sub">Flujo de caja de la importación</h2><div class="tabla-wrap"><table><tbody><tr><td>Pago al proveedor del exterior, flete y seguro</td><td class="num">' + S("imp.cifCop") + "</td></tr><tr><td>Arancel e IVA pagados en aduana, y gastos de nacionalización</td><td class=\"num\">" + S("aduana") + '</td></tr><tr class="total"><td>Total que sale de caja antes de instalar</td><td class="num">' + S("salidasImp") + "</td></tr><tr><td>(−) Anticipo del cliente</td><td class=\"num\">" + S("anticipo") + '</td></tr><tr class="total"><td>Capital propio o financiación necesarios</td><td class="num">' + S("capital") + "</td></tr>" +
+                '<tr><td>Retenciones que te practicaría el cliente (retefuente, ReteICA, ReteIVA)</td><td class="num">' + S("ret") + "</td></tr><tr><td>Neto que recibes del cliente</td><td class=\"num\">" + S("neto") + "</td></tr></tbody></table></div>" +
+                '<h2 class="sub">¿Qué pasa si cambia el dólar? (precio de venta fijo)</h2><div class="tabla-wrap"><table><thead><tr><th>Variación de la TRM</th><th class="num">TRM aduanera</th><th class="num">Costo total</th><th class="num">Utilidad neta</th><th class="num">Margen neto</th></tr></thead><tbody>' +
+                [0, 1, 2, 3].map((i) => '<tr><td><span data-c="sens|' + i + '|etiqueta" data-f="t"></span></td><td class="num"><span data-c="sens|' + i + '|trm" data-f="m"></span></td><td class="num"><span data-c="sens|' + i + '|costo" data-f="m"></span></td><td class="num"><span data-c="sens|' + i + '|neta" data-f="m"></span></td><td class="num"><span data-c="sens|' + i + '|margen" data-f="p"></span></td></tr>').join("") + "</tbody></table></div>" +
+                '<p class="acciones" style="margin-top:16px"><button type="button" class="btn btn-borde-oscuro" data-act="csv">Exportar resultados (CSV)</button><button type="button" class="btn btn-primario" data-act="imprimir" data-modo="res">Imprimir informe / PDF</button></p>' +
+                '<p class="ayuda" style="margin-top:10px">Herramienta de apoyo para costeo y cotización. No reemplaza la liquidación oficial de la declaración de importación (agente de aduanas), las declaraciones de IVA y renta, ni la asesoría de un contador.</p>';
+        },
+
+        params() {
+            const grupos = []; REG.forEach((r) => { if (grupos.indexOf(r.g) < 0) { grupos.push(r.g); } });
+            return '<div class="callout"><strong>Cómo leer esta tabla.</strong> Cada valor tiene su norma y un estado: ' + badge("v") + " leído en una fuente oficial o especializada el " + FECHA_VERIF + "; " + badge("c") + " norma conocida cuyo texto vigente debes confirmar; " + badge("p") + " depende de tu caso o no encontré fuente oficial. Las normas tributarias cambian: confirma todo con tu contador antes de cotizar o declarar.</div>" +
+                '<div class="tabla-wrap"><table class="tabla-param"><thead><tr><th>Parámetro</th><th>Valor</th><th>Norma y fuente</th><th>Estado</th></tr></thead><tbody>' +
+                grupos.map((g) => '<tr class="grupo"><td colspan="4">' + esc(g) + "</td></tr>" + REG.filter((r) => r.g === g).map(filaParam).join("")).join("") + "</tbody></table></div>" +
+                '<p style="margin-top:16px"><button type="button" class="btn btn-borde-oscuro" data-act="restaurarParams">Restaurar valores por defecto</button></p>';
+        },
+
+        normas() {
+            const g = []; NORMAS.forEach((r) => { if (g.indexOf(r.g) < 0) { g.push(r.g); } });
+            return '<h2 class="sub">Normas que cubre este proyecto</h2><div class="tabla-wrap"><table class="tabla-param"><thead><tr><th>Tema</th><th>Norma y fuente</th><th>Estado</th></tr></thead><tbody>' +
+                g.map((x) => '<tr class="grupo"><td colspan="3">' + esc(x) + "</td></tr>" + NORMAS.filter((r) => r.g === x).map((r) => "<tr><td><strong>" + esc(r.n) + "</strong>" + (r.nota ? '<small class="ayuda">' + esc(r.nota) + "</small>" : "") + "</td><td>" + esc(r.norma) + enlace(r.url) + "</td><td>" + badge(r.e) + "</td></tr>").join("")).join("") + "</tbody></table></div>" +
+                '<h2 class="sub">Pruebas automáticas de cálculo</h2><p class="ayuda" style="margin-bottom:8px">Se ejecutan con los parámetros por defecto y comparan el motor con cifras calculadas aparte (Decimal, redondeo al peso en cada línea), además de verificar que las sumas cuadren.</p><p><button type="button" class="btn btn-primario" data-act="pruebas">Ejecutar pruebas</button></p><div id="resPruebas"></div>';
+        }
+    };
+
+    /* ---------- pintar valores calculados ---------- */
+    function recalcular() {
+        R = calcular(P(), E.params);
+        R.aduana = R.imp.arancel + R.imp.ivaImp + R.imp.gastosNac + R.imp.ivaGastos;
+        R.ret = R.rf + R.rica + R.riva;
+        R.anticipoPct = num(P().precio.anticipoPct);
+        R.rows.sens = sensibilidad(P(), E.params, R);
+    }
+
+    function pintar() {
+        $$("[data-s]").forEach((el) => { el.textContent = (FORMATOS[el.dataset.f] || fM)(getPath(R, el.dataset.s)); });
+        $$("[data-c]").forEach((el) => {
+            const [path, i, k] = el.dataset.c.split("|");
+            const fila = R.rows[path] && R.rows[path][i];
+            el.textContent = fila ? (FORMATOS[el.dataset.f] || fM)(fila[k]) : "";
+        });
+        $$("[data-w]").forEach((el) => { el.style.width = Math.max(0, Math.min(100, num(getPath(R, el.dataset.w)))).toFixed(1) + "%"; });
+        const err = $("#errPrecio");
+        if (err) { err.hidden = !R.error; err.textContent = R.error ? "⛔ " + R.error : ""; }
+        $("#resumen").innerHTML = [["Costo total", fM(R.C)], ["Precio sin IVA", fM(R.precio)], ["Total con IVA", fM(R.total)], ["Utilidad neta", fM(R.neta) + " (" + fP(R.margenNeto, 1) + ")"], ["IVA por pagar", fM(R.ivaPagar)]]
+            .map((x) => "<div><small>" + x[0] + "</small><strong>" + x[1] + "</strong></div>").join("");
+    }
+
+    function renderTab() {
+        $("#tabs").innerHTML = TABS.map((t) => '<button type="button" role="tab" aria-selected="' + (t[0] === tab) + '" class="' + (t[0] === tab ? "activa" : "") + '" data-act="tab" data-tab="' + t[0] + '">' + t[1] + "</button>").join("");
+        $("#panel").innerHTML = VISTAS[tab]();
+        recalcular(); pintar();
+    }
+    function renderCabecera() { $("#selProyecto").innerHTML = E.proyectos.map((p) => '<option value="' + esc(p.id) + '"' + (p.id === E.activo ? " selected" : "") + ">" + esc(p.nombre) + "</option>").join(""); }
+
+    /* ---------- cotización imprimible ---------- */
+    function htmlCotizacion() {
+        const p = P(), fecha = p.fecha ? p.fecha.split("-").reverse().join("/") : "";
+        const equipos = p.imp.items.filter((i) => num(i.cant) > 0).map((i) => fN(i.cant, 0) + " × " + i.desc).concat(p.locales.filter((l) => num(l.cant) > 0 && num(l.precio) > 0).map((l) => fN(l.cant, 0) + " × " + l.desc));
+        const ivaTxt = p.fnce ? (R.ivaGen === 0 ? "IVA: excluido por certificado UPME (art. 12 Ley 1715 de 2014)" : "IVA " + fP(R.ivaPct, 0) + " sobre la parte no excluida") : "IVA " + fP(R.ivaPct, 0);
+        return "<h1>COTIZACIÓN</h1><p><strong>" + esc(p.nombre) + "</strong><br>Cliente: " + esc(p.cliente) + " · " + esc(p.ciudad) + "<br>Fecha: " + esc(fecha) + " · Vigencia: " + fN(p.precio.vigencia, 0) + " días</p>" +
+            "<p>Sistema solar fotovoltaico de <strong>" + fN(R.kwp) + " kWp</strong> (" + fN(R.nPaneles, 0) + " paneles).</p><h3>Alcance</h3><ul>" + equipos.map((e) => "<li>" + esc(e) + "</li>").join("") +
+            "<li>Instalación, cableado, puesta en marcha, certificación eléctrica y trámite de conexión</li></ul>" +
+            '<table><tbody><tr><td>Suministro de equipos y materiales</td><td class="num">' + fM(R.precioEq) + '</td></tr><tr><td>Instalación, ingeniería y puesta en marcha</td><td class="num">' + fM(R.precioServ) + "</td></tr>" +
+            '<tr><td><strong>Subtotal sin IVA</strong></td><td class="num"><strong>' + fM(R.precio) + "</strong></td></tr><tr><td>" + esc(ivaTxt) + '</td><td class="num">' + fM(R.ivaGen) + '</td></tr><tr><td><strong>TOTAL</strong></td><td class="num"><strong>' + fM(R.total) + "</strong></td></tr></tbody></table>" +
+            "<h3>Condiciones</h3><ul><li>Forma de pago: anticipo de " + fN(p.precio.anticipoPct, 0) + " % (" + fM(R.anticipo) + ") y el saldo contra entrega e instalación.</li><li>Valores en pesos colombianos. Los equipos se importan: si la TRM varía más de lo previsto antes de la compra, el precio se ajusta.</li><li>" + (p.fnce ? "La exclusión de IVA y la exención de arancel dependen de que el certificado de la UPME esté vigente y liste los bienes; si no se obtiene, se factura con IVA." : "El IVA se liquida a la tarifa vigente a la fecha de facturación.") + "</li><li>Se emitirá factura electrónica de venta. Garantía de equipos según el fabricante y garantía de instalación según contrato.</li></ul>";
+    }
+
+    function imprimir(modo) {
+        recalcular();
+        if (modo === "cot") { $("#cotPrint").innerHTML = htmlCotizacion(); } else { tab = "resultados"; renderTab(); }
+        document.body.dataset.print = modo;
+        try { window.print(); } catch (e) { /* vista previa sin impresión */ }
+        setTimeout(() => { delete document.body.dataset.print; }, 500);
+    }
+
+    function modal(titulo, html) {
+        const m = document.createElement("div");
+        m.className = "modal";
+        m.innerHTML = '<div class="modal-caja" role="dialog" aria-modal="true"><button type="button" class="cerrar" data-act="cerrarModal" aria-label="Cerrar">×</button><h3>' + esc(titulo) + "</h3>" + html + "</div>";
+        document.body.appendChild(m);
+        const f = $("input", m); if (f) { f.focus(); }
+        return m;
+    }
+    const cerrarModal = () => { $$(".modal").forEach((m) => m.remove()); };
+    function descargar(nombre, texto, mime) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([texto], { type: mime }));
+        a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+    }
+    const slug = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+
+    const ACT = {
+        tab(el) { tab = el.dataset.tab; renderTab(); },
+        add(el) { getPath(P(), el.dataset.path).push(NUEVAS[el.dataset.path]()); guardar(); renderTab(); },
+        del(el) { getPath(P(), el.dataset.path).splice(Number(el.dataset.i), 1); guardar(); renderTab(); },
+        imprimir(el) { imprimir(el.dataset.modo); },
+        cerrarModal,
+        pruebas() {
+            const r = ejecutarPruebas(), bien = r.filter((x) => x.ok).length;
+            $("#resPruebas").innerHTML = '<div class="alerta ' + (bien === r.length ? "ok" : "critica") + '">' + bien + " de " + r.length + " pruebas correctas.</div><div class=\"tabla-wrap\"><table><tbody>" +
+                r.map((x) => "<tr><td>" + (x.ok ? "✔" : "✘") + "</td><td>" + esc(x.nombre) + "</td><td>" + esc(x.det) + "</td></tr>").join("") + "</tbody></table></div>";
+        },
+        csv() {
+            const k = [["Precio de venta sin IVA", "precio"], ["Materiales importados nacionalizados", "matImp"], ["Materiales locales", "matLoc"], ["Mano de obra directa", "moDir"], ["Mano de obra indirecta", "moInd"], ["Contratistas", "contr"], ["Viáticos", "viat"], ["Herramientas y permisos", "otrosC"], ["Costos indirectos", "ovh"], ["IVA no descontable", "ivaCosto"], ["Imprevistos", "imprev"], ["Garantía", "gar"], ["GMF", "gmf"], ["Costo total", "C"], ["Comisión", "comision"], ["ICA", "icaV"], ["Utilidad antes de renta", "uai"], ["Impuesto de renta", "renta"], ["Utilidad neta", "neta"], ["IVA generado", "ivaGen"], ["IVA descontable", "ivaDesc"], ["IVA por pagar", "ivaPagar"], ["Total con IVA", "total"]];
+            const filas = ["Concepto;Valor COP;% del precio"].concat(k.map((x) => x[0] + ";" + Math.round(R[x[1]]) + ";" + (R.pct[x[1]] == null ? "" : (Math.round(R.pct[x[1]] * 100) / 100).toString().replace(".", ","))));
+            descargar("solarcost_total_" + slug(P().nombre) + ".csv", "﻿" + filas.join("\r\n"), "text/csv;charset=utf-8");
+        },
+        restaurarParams() { Object.assign(E.params, PARAMS0); guardar(); renderTab(); },
+        nuevo() { modal("Nuevo proyecto", '<p>Se crea con los conceptos típicos de una instalación para que solo cambies los valores.</p><div class="campo"><label for="nn">Nombre</label><input id="nn" type="text" value="Nueva instalación solar"></div><div class="modal-acciones"><button type="button" class="btn btn-borde-oscuro" data-act="cerrarModal">Cancelar</button><button type="button" class="btn btn-primario" data-act="crear">Crear</button></div>'); },
+        crear() { const nombre = ($("#nn").value || "").trim() || "Nuevo proyecto"; const p = nuevoProyecto(nombre, E.params); p.cliente = ""; E.proyectos.push(p); E.activo = p.id; cerrarModal(); guardar(); renderCabecera(); renderTab(); },
+        duplicar() { const c = JSON.parse(JSON.stringify(P())); c.id = uid(); c.nombre += " (copia)"; E.proyectos.push(c); E.activo = c.id; guardar(); renderCabecera(); renderTab(); },
+        eliminar() {
+            if (E.proyectos.length < 2) { modal("No se puede eliminar", '<p>Debe quedar al menos un proyecto.</p><div class="modal-acciones"><button type="button" class="btn btn-primario" data-act="cerrarModal">Entendido</button></div>'); return; }
+            modal("Eliminar proyecto", "<p>¿Eliminar «" + esc(P().nombre) + "»? No se puede deshacer.</p>" + '<div class="modal-acciones"><button type="button" class="btn btn-borde-oscuro" data-act="cerrarModal">Cancelar</button><button type="button" class="btn btn-peligro" data-act="confirmarEliminar">Eliminar</button></div>');
+        },
+        confirmarEliminar() { E.proyectos = E.proyectos.filter((x) => x.id !== E.activo); E.activo = E.proyectos[0].id; cerrarModal(); guardar(); renderCabecera(); renderTab(); },
+        exportar() { descargar("solarcost_total_copia.json", JSON.stringify(E, null, 2), "application/json"); },
+        importar() { $("#archivo").click(); },
+        tema() { const o = document.documentElement.dataset.tema === "oscuro"; if (o) { delete document.documentElement.dataset.tema; } else { document.documentElement.dataset.tema = "oscuro"; } try { localStorage.setItem("tema", o ? "claro" : "oscuro"); } catch (e) { /* sin almacenamiento */ } }
+    };
+
+    function iniciar() {
+        E = cargar();
+        document.addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (b && ACT[b.dataset.act]) { ACT[b.dataset.act](b, e); } });
+        document.addEventListener("input", (e) => {
+            const el = e.target;
+            if (el.dataset.p) {
+                const v = el.type === "checkbox" ? el.checked : el.type === "number" ? (el.value === "" ? 0 : parseFloat(el.value)) : el.value;
+                setPath(P(), el.dataset.p, v);
+                if (el.dataset.p === "nombre") { renderCabecera(); }
+                guardar();
+                if (el.dataset.render) { renderTab(); return; }
+                recalcular(); pintar();
+            } else if (el.dataset.par) {
+                E.params[el.dataset.par] = el.type === "checkbox" ? el.checked : (el.value === "" ? 0 : parseFloat(el.value));
+                guardar(); recalcular(); pintar();
+            }
+        });
+        $("#selProyecto").addEventListener("change", (e) => { E.activo = e.target.value; guardar(); renderTab(); });
+        $("#archivo").addEventListener("change", (e) => {
+            const f = e.target.files[0]; if (!f) { return; }
+            const l = new FileReader();
+            l.onload = () => { try { const o = JSON.parse(l.result); if (!o.params || !Array.isArray(o.proyectos) || !o.proyectos.length) { throw new Error("estructura"); } o.params = Object.assign({}, PARAMS0, o.params); E = o; if (!E.proyectos.some((x) => x.id === E.activo)) { E.activo = E.proyectos[0].id; } guardar(); renderCabecera(); renderTab(); } catch (err) { modal("No se pudo importar", '<p>El archivo no es una copia válida de SOLAR COST Total.</p><div class="modal-acciones"><button type="button" class="btn btn-primario" data-act="cerrarModal">Entendido</button></div>'); } e.target.value = ""; };
+            l.readAsText(f);
+        });
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") { cerrarModal(); } });
+        window.SolarTotal = { calcular, costoMensualEmpleador, repartir, PARAMS0, REG, NORMAS, nuevoProyecto, ejecutarPruebas, estado: () => E };
+        renderCabecera(); renderTab();
+    }
+
+    iniciar();
+})();
+
+</script>
+</body>
+</html>

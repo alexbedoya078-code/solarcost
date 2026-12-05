@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SOLAR COST: control de costos por proyecto para empresas que venden e instalan sistemas de energía solar en Pereira, Risaralda.">
+    <title>SOLAR COST | Control de costos por proyecto</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        /* Aplica el tema guardado antes de pintar para evitar el parpadeo */
+        (function () {
+            try {
+                var t = localStorage.getItem("tema");
+                if (!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) { t = "oscuro"; }
+                if (t === "oscuro") { document.documentElement.setAttribute("data-tema", "oscuro"); }
+            } catch (e) { /* sin almacenamiento: tema claro */ }
+        })();
+    </script>
+</head>
+
+<body>
+
+    <div id="cargando" style="font-family:Arial,sans-serif;max-width:560px;margin:60px auto;padding:20px;border:2px solid #f5a524;border-radius:10px;background:#fff8e6;color:#222">
+        Cargando SOLAR COST… Si este mensaje no desaparece, el navegador no encontró <code>script.js</code> o está bloqueando JavaScript.
+        Los archivos <code>index.html</code>, <code>styles.css</code> y <code>script.js</code> deben estar en la misma carpeta, con esos nombres exactos
+        (o usa el archivo único <code>solarcost.html</code>).
+    </div>
+
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <!-- =========================================================
+         PANTALLA DE ACCESO (sesión simulada de demostración)
+    ========================================================== -->
+    <div id="acceso" class="acceso" hidden>
+        <div class="acceso-caja">
+            <div class="acceso-info">
+                <p class="etiqueta">Anteproyecto · Contabilidad y Finanzas</p>
+                <h1 class="acceso-logo">SOLAR<span>COST</span></h1>
+                <p class="acceso-sub">
+                    Control de costos por proyecto para empresas que venden e instalan
+                    sistemas de energía solar en Pereira, Risaralda y su área de influencia.
+                </p>
+                <p class="acceso-nota">
+                    Herramienta de apoyo para el control de costos. No reemplaza el sistema contable
+                    oficial de la empresa ni el criterio profesional del contador. Los datos iniciales
+                    son supuestos del grupo, cargados para validación.
+                </p>
+            </div>
+
+            <form id="formAcceso" class="acceso-form" novalidate>
+                <h2>Ingresar a la demostración</h2>
+
+                <div class="campo">
+                    <label for="accCorreo">Correo electrónico</label>
+                    <input type="email" id="accCorreo" name="correo" autocomplete="username" placeholder="admin@solarcost.demo" required>
+                    <small class="error" id="er-accCorreo" role="alert"></small>
+                </div>
+
+                <div class="campo">
+                    <label for="accClave">Contraseña</label>
+                    <input type="password" id="accClave" name="clave" autocomplete="current-password" required>
+                    <small class="error" id="er-accClave" role="alert"></small>
+                </div>
+
+                <p id="accError" class="mensaje-error" role="alert"></p>
+                <button type="submit" class="btn btn-primario btn-bloque">Entrar</button>
+
+                <div class="acceso-demo">
+                    <p><strong>Usuarios de demostración</strong> (contraseña: <code>Solar2026</code>)</p>
+                    <div class="acceso-roles" id="accRoles"></div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         APLICACIÓN
+    ========================================================== -->
+    <div id="app" hidden>
+
+        <header id="encabezado">
+            <button class="btn-menu" id="btnMenu" type="button"
+                    aria-label="Abrir menú" aria-expanded="false" aria-controls="menu">
+                <span></span><span></span><span></span>
+            </button>
+
+            <a class="logo" href="#/inicio">SOLAR<span>COST</span></a>
+
+            <div class="header-der">
+                <button type="button" class="btn btn-solar btn-sm" id="btnRapido" data-accion="nuevoCosto" hidden>+ Registrar costo</button>
+                <span class="chip-usuario" id="chipUsuario"></span>
+                <button class="btn-tema" id="btnTema" type="button" aria-label="Cambiar tema claro u oscuro">🌙</button>
+                <button class="btn btn-borde btn-sm" id="btnSalir" type="button">Salir</button>
+            </div>
+        </header>
+
+        <div class="layout">
+            <nav id="menu" aria-label="Navegación principal"></nav>
+            <div class="velo" id="velo" hidden></div>
+
+            <main id="contenido" tabindex="-1"></main>
+        </div>
+
+        <footer>
+            <p>© 2026 SOLAR COST · Politécnico Superior Cafetero · Pereira, Risaralda</p>
+            <p>Alexsander Bedoya Martínez · Brenda Lizeht Cardona Aristizabal · Karol Valeria Corredor Rodríguez</p>
+            <p class="pie-nota">Los datos de demostración son supuestos del grupo y se guardan solo en este navegador.</p>
+        </footer>
+    </div>
+
+    <div id="toasts" class="toasts" aria-live="polite" role="status"></div>
+
+    <button type="button" id="btnSubir" class="subir" aria-label="Volver arriba">↑</button>
+
+    <script src="script.js"></script>
+</body>
+</html>
